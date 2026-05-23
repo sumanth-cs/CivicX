@@ -73,6 +73,31 @@ router.put('/:id/status', protect, officialOrAdmin, async (req, res) => {
   }
 });
 
+// Update complaint status or details (Supports n8n PATCH)
+router.patch('/:id', async (req, res) => {
+  try {
+    const complaint = await Complaint.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { new: true }
+    );
+    if (!complaint) return res.status(404).json({ message: 'Complaint not found' });
+    res.json(complaint);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Get all complaints (Public - used by n8n SLA Escalation)
+router.get('/all/public', async (req, res) => {
+  try {
+    const complaints = await Complaint.find().sort({ createdAt: -1 });
+    res.json(complaints);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // Get complaint by ID
 router.get('/:id', protect, async (req, res) => {
   try {
